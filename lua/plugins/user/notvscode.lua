@@ -187,6 +187,16 @@ return {
 		"selimacerbas/markdown-preview.nvim",
 		dependencies = { "selimacerbas/live-server.nvim" },
 		config = function()
+			-- Disable token auth so http://<ip>:8421/ works without ?t=<token>.
+			-- NOTE: anyone who can reach the port can read the previewed buffer.
+			local ls_server = require("live_server.server")
+			local orig_start = ls_server.start
+			ls_server.start = function(cfg, ...)
+				cfg.token = nil
+				cfg.protected_paths = {}
+				return orig_start(cfg, ...)
+			end
+
 			require("markdown_preview").setup({
 				-- all optional; sane defaults shown
 				instance_mode = "takeover", -- "takeover" (one tab) or "multi" (tab per instance)
